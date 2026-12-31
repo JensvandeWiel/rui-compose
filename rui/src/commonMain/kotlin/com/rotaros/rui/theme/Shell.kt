@@ -11,7 +11,6 @@ public fun shellColors(brand: Color = darkColors().accent): RuiColors {
     val background = oklch(0.18f, 0.01f, hue)
     val foreground = oklch(0.95f, 0.005f, hue)
     val accent = oklch(0.8f, chroma, hue)
-    val onAccent = if (accent.toOklch().first > ON_ACCENT_FLIP) 0f else 1f
     return darkColors().copy(
         background = background,
         surface = background,
@@ -22,8 +21,11 @@ public fun shellColors(brand: Color = darkColors().accent): RuiColors {
         mutedForeground = oklch(0.81f, 0.01f, hue),
         accent = accent,
         accentDecor = accent,
-        accentForeground = oklch(onAccent, 0f, 0f),
+        accentForeground = onAccent(accent),
     )
 }
 
 private const val ON_ACCENT_FLIP = 0.57f
+
+// The rule of the React library for an accent of one's own.
+internal fun onAccent(accent: Color): Color = oklch(if (accent.toOklch().first > ON_ACCENT_FLIP) 0f else 1f, 0f, 0f)

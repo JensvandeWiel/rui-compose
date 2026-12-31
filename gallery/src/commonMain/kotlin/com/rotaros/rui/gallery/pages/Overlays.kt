@@ -26,6 +26,7 @@ import com.rotaros.rui.gallery.Page
 import com.rotaros.rui.gallery.Stack
 import com.rotaros.rui.gallery.call
 import com.rotaros.rui.gallery.state
+import com.rotaros.rui.theme.rem
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -113,21 +114,37 @@ private val menu =
         }
     }
 
+private val wide = Control.Flag("wide")
+
 private val dialog =
     Page(
         "Dialog",
         "Overlays",
+        listOf(wide),
         code = {
             state("open", "false") + "\n\nButton(\"Edit\", { open = true })\n" +
-                call("Dialog", "open", "{ open = false }", "title = \"Edit profile\"")
+                call(
+                    "Dialog",
+                    "open",
+                    "{ open = false }",
+                    "title = \"Edit profile\"",
+                    "maxWidth = rem(47.5f)".takeIf { _ -> it[wide] },
+                )
         },
     ) {
         var open by remember { mutableStateOf(false) }
         Button("Edit", { open = true })
-        Dialog(open, { open = false }, "Edit profile", description = "Change how others see you.", actions = {
-            Button("Cancel", { open = false }, variant = ButtonVariant.Outline)
-            Button("Save", { open = false })
-        })
+        Dialog(
+            open,
+            { open = false },
+            "Edit profile",
+            description = "Change how others see you.",
+            actions = {
+                Button("Cancel", { open = false }, variant = ButtonVariant.Outline)
+                Button("Save", { open = false })
+            },
+            maxWidth = rem(if (it[wide]) 47.5f else 32f),
+        )
     }
 
 private val alertDialog =

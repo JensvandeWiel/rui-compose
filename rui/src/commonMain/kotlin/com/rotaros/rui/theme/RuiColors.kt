@@ -43,7 +43,9 @@ public data class RuiColors(
     /** A tint of the text colour, for a control under the pointer. */
     val hoverTint: Color get() = foreground.copy(alpha = TINT_HOVER)
 
-    public fun withAccent(accent: Color): RuiColors = copy(accent = accent, accentDecor = accent)
+    /** Also for what stands on the accent: black or white, whichever it can be read in. */
+    public fun withAccent(accent: Color): RuiColors =
+        copy(accent = accent, accentDecor = accent, accentForeground = onAccent(accent))
 
     public companion object {
         public const val TINT_HOVER: Float = 0.08f

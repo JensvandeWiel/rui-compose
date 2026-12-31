@@ -2,6 +2,7 @@ package com.rotaros.rui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import com.rotaros.rui.table.TableData
 import com.rotaros.rui.table.TableQuery
 import com.rotaros.rui.theme.RuiTheme
@@ -26,6 +27,8 @@ public fun <T, K : Any> DataTable(
     actions: (@Composable (Set<K>) -> Unit)? = null,
     empty: @Composable () -> Unit = { EmptyState(RuiTheme.labels.noResults) },
     mobile: TableMobile = TableMobile.Cards,
+    rowTone: ((T) -> Tone?)? = null,
+    maxHeight: Dp? = null,
 ) {
     val onSelectedChange: ((Set<K>) -> Unit)? = if (selectable) ({ state.selected = it }) else null
     DataTable(
@@ -48,6 +51,8 @@ public fun <T, K : Any> DataTable(
         actions = actions,
         empty = empty,
         mobile = mobile,
+        rowTone = rowTone,
+        maxHeight = maxHeight,
     )
 }
 
@@ -71,6 +76,8 @@ public fun <T, K : Any> DataTable(
     actions: (@Composable (Set<K>) -> Unit)? = null,
     empty: @Composable () -> Unit = { EmptyState(RuiTheme.labels.noResults) },
     mobile: TableMobile = TableMobile.Cards,
+    rowTone: ((T) -> Tone?)? = null,
+    maxHeight: Dp? = null,
 ) {
     DataTable(
         data = rememberTableData(state, rows, columns),
@@ -89,5 +96,7 @@ public fun <T, K : Any> DataTable(
         actions = actions,
         empty = empty,
         mobile = mobile,
+        rowTone = rowTone,
+        maxHeight = maxHeight,
     )
 }

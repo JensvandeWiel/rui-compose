@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -119,6 +120,7 @@ internal fun <T> CardRow(
     onCellChange: ((T, String, String) -> Unit)?,
     reorder: Reorder?,
     position: Int,
+    tone: Tone? = null,
 ) {
     val source = remember { MutableInteractionSource() }
     val colors = RuiTheme.colors
@@ -143,7 +145,11 @@ internal fun <T> CardRow(
             ?.invoke(row)
             .orEmpty()
     Stack(
-        control.surface(RectangleShape, tint).fillMaxWidth().padding(rem(0.75f)),
+        control
+            .surface(RectangleShape, tone?.tint ?: Color.Transparent)
+            .surface(RectangleShape, tint)
+            .fillMaxWidth()
+            .padding(rem(0.75f)),
         verticalArrangement = Arrangement.spacedBy(rem(0.5f)),
     ) {
         Row(
@@ -159,7 +165,7 @@ internal fun <T> CardRow(
                 )
             }
             if (heading != null) {
-                Box(Modifier.weight(1f)) { CellContent(row, heading, name, onCellChange, FontWeight.SemiBold) }
+                Toned(tone, Modifier.weight(1f)) { CellContent(row, heading, name, onCellChange, FontWeight.SemiBold) }
             }
         }
         for (column in columns) {

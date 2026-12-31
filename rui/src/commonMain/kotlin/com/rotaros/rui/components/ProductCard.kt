@@ -25,7 +25,7 @@ public fun ProductCard(
     Card(modifier, onClick = onClick) {
         Column(verticalArrangement = Arrangement.spacedBy(rem(1f))) {
             Material(Modifier.fillMaxWidth().height(rem(8f)), accent) {
-                Wordmark(Modifier.align(Alignment.BottomStart).padding(rem(1f)), name = name, accent = accent)
+                Wordmark(name, Modifier.align(Alignment.BottomStart).padding(rem(1f)), accent = accent)
             }
             Heading(name, scale = HeadingScale.Md)
             Text(description, variant = TextVariant.Muted)

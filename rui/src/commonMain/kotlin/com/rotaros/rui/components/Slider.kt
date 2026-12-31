@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import com.rotaros.rui.foundation.Label
 import com.rotaros.rui.foundation.dimmed
@@ -44,7 +45,8 @@ import com.rotaros.rui.theme.rem
 
 /**
  * A number picked by dragging, shown beside its label. The arrows move one [step], Page Up and Down ten, and Home and
- * End go to the ends. [onValueChangeFinished] is called when the thumb or the key is let go, such as to save.
+ * End go to the ends. [onValueChangeFinished] is called when the thumb or the key is let go, such as to save. [end]
+ * stands level with the track, such as a field to type the number in. `Sm` makes it lower.
  */
 @Composable
 public fun Slider(
@@ -59,6 +61,8 @@ public fun Slider(
     min: Double = 0.0,
     max: Double = 100.0,
     step: Double = 1.0,
+    size: ControlSize = ControlSize.Md,
+    end: (@Composable () -> Unit)? = null,
     format: (Double) -> String = ::plainNumber,
     onValueChangeFinished: () -> Unit = {},
 ) {
@@ -70,7 +74,17 @@ public fun Slider(
                 Label(format(value), style = RuiTheme.typography.sm, color = RuiTheme.colors.mutedForeground)
             }
             val range = SliderRange(min, max, step)
-            SliderTrack(value, range, label, format(value), error != null, enabled, set, onValueChangeFinished)
+            val height = Metrics.control(size)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(rem(0.75f)),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.weight(1f)) {
+                    val shown = format(value)
+                    SliderTrack(value, range, label, shown, height, error != null, enabled, set, onValueChangeFinished)
+                }
+                end?.invoke()
+            }
         }
     }
 }
@@ -81,6 +95,7 @@ private fun SliderTrack(
     range: SliderRange,
     label: String,
     shown: String,
+    height: Dp,
     invalid: Boolean,
     enabled: Boolean,
     set: (Double) -> Unit,
@@ -126,7 +141,7 @@ private fun SliderTrack(
     Box(
         Modifier
             .fillMaxWidth()
-            .height(Metrics.control(ControlSize.Md))
+            .height(height)
             .dimmed(enabled)
             .then(semantics)
             .then(input)

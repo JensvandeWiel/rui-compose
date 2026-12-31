@@ -16,3 +16,7 @@ public expect fun rememberFilePicker(
     extensions: List<String>,
     onPicked: (List<PickedFile>) -> Unit,
 ): () -> Unit
+
+/** As [rememberFilePicker], for a folder: a path on desktop and a content URI on Android and iOS. */
+@Composable
+public expect fun rememberFolderPicker(onPicked: (String) -> Unit): () -> Unit

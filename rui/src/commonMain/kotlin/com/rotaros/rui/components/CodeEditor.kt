@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -137,7 +138,8 @@ public fun CodeEditor(
             if (diffing && compareTo != null && differs) diffLines(compareTo, value) else null
         }
 
-    FieldFrame(label, modifier, hideLabel = true) {
+    // After [modifier], so that a height given there wins.
+    FieldFrame(label, modifier.height(rem(HEIGHT)), hideLabel = true) {
         if (!hideLabel || compareTo != null) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                 if (!hideLabel) FieldLabel(label)
@@ -148,7 +150,7 @@ public fun CodeEditor(
         Stack(
             Modifier
                 .fillMaxWidth()
-                .height(rem(HEIGHT))
+                .fillMaxHeight()
                 .dimmed(enabled)
                 .outlineWhen(ring, Radius.lg)
                 .surface(Radius.lg, colors.surfaceRaised, border)

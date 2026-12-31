@@ -31,6 +31,7 @@ import com.rotaros.rui.theme.rem
 /**
  * A yes or no. [indeterminate] shows a dash: some of what it covers is on. A [readOnly] one only shows the answer:
  * it cannot be pressed or focused, and is as low as its box.
+ * `Sm` makes the row lower.
  */
 @Composable
 public fun Checkbox(
@@ -44,6 +45,7 @@ public fun Checkbox(
     enabled: Boolean = true,
     indeterminate: Boolean = false,
     readOnly: Boolean = false,
+    size: ControlSize = ControlSize.Md,
 ) {
     val source = choiceSource()
     val state =
@@ -56,7 +58,7 @@ public fun Checkbox(
             }
         } else {
             Modifier
-                .heightIn(min = Metrics.control(ControlSize.Md))
+                .heightIn(min = Metrics.control(size))
                 .hoverable(source, enabled)
                 .pointerHoverIcon(if (enabled) PointerIcon.Hand else PointerIcon.Default)
                 .triStateToggleable(state, source, indication = null, enabled = enabled, role = Role.Checkbox) {

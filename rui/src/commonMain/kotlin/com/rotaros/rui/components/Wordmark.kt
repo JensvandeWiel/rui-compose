@@ -37,7 +37,6 @@ private const val LETTER = 160L
 private const val TYPING_LIMIT = 3000L
 private const val HALF_BLINK = 500L
 private const val BLINKS = 2
-private const val BRAND = "rotaros"
 
 /** How large a [Wordmark] is. */
 public enum class WordmarkSize { Sm, Md, Lg, Xl }
@@ -51,8 +50,8 @@ internal val LocalWordmarkSize = compositionLocalOf<Float?> { null }
  */
 @Composable
 public fun Wordmark(
+    name: String,
     modifier: Modifier = Modifier,
-    name: String = BRAND,
     product: String? = null,
     size: WordmarkSize? = null,
     short: Boolean = false,

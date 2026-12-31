@@ -18,6 +18,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import com.rotaros.rui.foundation.Overlay
 import com.rotaros.rui.icons.RuiIcons
 import com.rotaros.rui.theme.ControlSize
@@ -32,7 +33,7 @@ internal class DialogSpec(
     val onClose: () -> Unit,
     /** Has a cross, and closes on a click outside. */
     val dismissible: Boolean,
-    val maxWidth: Float,
+    val maxWidth: Dp,
     val modifier: Modifier,
     val actions: (@Composable RowScope.() -> Unit)?,
     val content: @Composable ColumnScope.() -> Unit,
@@ -56,7 +57,7 @@ internal fun OverlayDialog(
             dialog.modifier
                 .safeDrawingPadding()
                 .padding(rem(1f))
-                .widthIn(max = rem(dialog.maxWidth))
+                .widthIn(max = dialog.maxWidth)
                 // A press on the panel must not reach the backdrop, which closes.
                 .pointerInput(Unit) { detectTapGestures {} }
                 .semantics {
@@ -103,7 +104,7 @@ internal fun DialogBody(
 
 /**
  * A question or a task over the page: its own window on desktop. Escape and the cross call [onClose], and so
- * does a click outside where the dialog is part of the page.
+ * does a click outside where the dialog is part of the page. It is at most [maxWidth] wide.
  */
 @Composable
 public fun Dialog(
@@ -114,9 +115,10 @@ public fun Dialog(
     description: String? = null,
     actions: (@Composable RowScope.() -> Unit)? = null,
     native: Boolean = RuiTheme.nativeControls,
+    maxWidth: Dp = rem(32f),
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
-    DialogHost(open, DialogSpec(title, description, onClose, true, 32f, modifier, actions, content, native))
+    DialogHost(open, DialogSpec(title, description, onClose, true, maxWidth, modifier, actions, content, native))
 }
 
 /** A question that needs an answer: it does not close on a click outside, and has no cross of its own. */
@@ -144,5 +146,5 @@ public fun AlertDialog(
         val variant = if (danger) ButtonVariant.Danger else ButtonVariant.Accent
         Button(confirmLabel, onConfirm, variant = variant, loading = loading)
     }
-    DialogHost(open, DialogSpec(title, description, onCancel, false, 28f, modifier, actions, {}, false))
+    DialogHost(open, DialogSpec(title, description, onCancel, false, rem(28f), modifier, actions, {}, false))
 }

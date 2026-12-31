@@ -26,7 +26,7 @@ import com.rotaros.rui.theme.Radius
 import com.rotaros.rui.theme.RuiTheme
 import com.rotaros.rui.theme.rem
 
-/** A setting that is on or off at once. */
+/** A setting that is on or off at once. `Sm` makes the row lower. */
 @Composable
 public fun Switch(
     checked: Boolean,
@@ -38,6 +38,7 @@ public fun Switch(
     error: String? = null,
     enabled: Boolean = true,
     native: Boolean = RuiTheme.nativeControls,
+    size: ControlSize = ControlSize.Md,
 ) {
     if (native && hasSystemControls) {
         ChoiceRow(label, modifier, Modifier, hideLabel, hint, error, enabled, controlWidth = 4f) {
@@ -48,7 +49,7 @@ public fun Switch(
     val source = choiceSource()
     val toggle =
         Modifier
-            .heightIn(min = Metrics.control(ControlSize.Md))
+            .heightIn(min = Metrics.control(size))
             .hoverable(source, enabled)
             .pointerHoverIcon(if (enabled) PointerIcon.Hand else PointerIcon.Default)
             .toggleable(checked, source, indication = null, enabled = enabled, role = Role.Switch) {

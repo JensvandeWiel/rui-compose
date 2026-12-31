@@ -15,6 +15,7 @@ import io.github.vinceglb.filekit.dialogs.FileKitDialogParent
 import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
 import io.github.vinceglb.filekit.dialogs.FileKitMode
 import io.github.vinceglb.filekit.dialogs.FileKitType
+import io.github.vinceglb.filekit.dialogs.openDirectoryPicker
 import io.github.vinceglb.filekit.dialogs.openFilePicker
 import io.github.vinceglb.filekit.name
 import io.github.vinceglb.filekit.size
@@ -42,6 +43,20 @@ public actual fun rememberFilePicker(
                     listOfNotNull(FileKit.openFilePicker(type, dialogSettings = settings))
                 }
             if (files.isNotEmpty()) picked(files.map { PickedFile(it.name, it.size(), it.absolutePath()) })
+        }
+    }
+}
+
+@Composable
+public actual fun rememberFolderPicker(onPicked: (String) -> Unit): () -> Unit {
+    val scope = rememberCoroutineScope()
+    val picked by rememberUpdatedState(onPicked)
+    val window = LocalAwtWindow.current
+    return {
+        scope.launch {
+            val settings =
+                FileKitDialogSettings.createDefault().copy(parent = window?.let(FileKitDialogParent::awt))
+            FileKit.openDirectoryPicker(dialogSettings = settings)?.let { picked(it.absolutePath()) }
         }
     }
 }

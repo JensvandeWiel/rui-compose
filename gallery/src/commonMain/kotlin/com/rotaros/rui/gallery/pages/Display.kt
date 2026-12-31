@@ -164,8 +164,8 @@ private val product =
     ) { ProductCard("clockin", "Time registration for teams.", Modifier.width(rem(20f))) }
 
 private val wordmark =
-    Page("Wordmark", "Brand", listOf(typing), code = { call("Wordmark", it.argument(typing)) }) {
-        Wordmark(typing = it[typing])
+    Page("Wordmark", "Brand", listOf(typing), code = { call("Wordmark", "\"rotaros\"", it.argument(typing)) }) {
+        Wordmark("rotaros", typing = it[typing])
     }
 
 val displayPages =

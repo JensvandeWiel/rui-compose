@@ -148,6 +148,7 @@ internal fun RowScope.ShellPage(
     besideSidebar: Boolean,
     /** What a bar over the page covers at the bottom. */
     under: Dp,
+    scroll: Boolean,
     content: @Composable () -> Unit,
 ) {
     val shape = Radius.panel
@@ -173,8 +174,11 @@ internal fun RowScope.ShellPage(
             Content(colors.foreground, RuiTheme.typography.base) {
                 val space = rem(if (narrow) 1f else 2f)
                 // The panel stays put; what scrolls ends above the keyboard, so the field in use stays in sight.
-                ScrollArea(Modifier.imePadding()) {
-                    Box(Modifier.padding(space).padding(bottom = under)) { content() }
+                val padded = Modifier.padding(space).padding(bottom = under)
+                if (scroll) {
+                    ScrollArea(Modifier.imePadding()) { Box(padded) { content() } }
+                } else {
+                    Box(Modifier.imePadding().then(padded), propagateMinConstraints = true) { content() }
                 }
             }
         }

@@ -12,6 +12,7 @@ import com.rotaros.rui.components.Button
 import com.rotaros.rui.components.ButtonVariant
 import com.rotaros.rui.components.DataTable
 import com.rotaros.rui.components.DataTableFilters
+import com.rotaros.rui.components.Tone
 import com.rotaros.rui.components.rememberTableLoader
 import com.rotaros.rui.components.rememberTableState
 import com.rotaros.rui.gallery.Control
@@ -26,6 +27,8 @@ import com.rotaros.rui.theme.rem
 
 private val searchable = Control.Flag("searchable", true)
 private val selectable = Control.Flag("selectable", true)
+private val marked = Control.Flag("rowTone")
+private val bounded = Control.Flag("maxHeight")
 
 private const val COLUMNS =
     "val rows = listOf(\"Ada\", \"Grace\")\n" +
@@ -38,7 +41,7 @@ private val table =
     Page(
         "DataTable",
         "Data",
-        listOf(searchable, selectable),
+        listOf(searchable, selectable, marked, bounded),
         code = {
             COLUMNS + "\n" +
                 call(
@@ -50,6 +53,8 @@ private val table =
                     "pageSize = 5",
                     it.argument(searchable),
                     it.argument(selectable),
+                    "rowTone = { row -> if (row == \"Ada\") Tone.Warning else null }".takeIf { _ -> it[marked] },
+                    "maxHeight = rem(12f)".takeIf { _ -> it[bounded] },
                 )
         },
     ) {
@@ -62,6 +67,8 @@ private val table =
             searchable = it[searchable],
             selectable = it[selectable],
             actions = { Button("Remove", {}, variant = ButtonVariant.Outline) },
+            rowTone = { row -> Tone.Warning.takeIf { _ -> it[marked] && shifts.indexOf(row) % 3 == 1 } },
+            maxHeight = if (it[bounded]) rem(12f) else null,
         )
     }
 

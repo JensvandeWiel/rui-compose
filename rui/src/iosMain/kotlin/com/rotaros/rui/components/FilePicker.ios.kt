@@ -35,6 +35,18 @@ public actual fun rememberFilePicker(
     }
 }
 
+@Composable
+public actual fun rememberFolderPicker(onPicked: (String) -> Unit): () -> Unit {
+    val picked by rememberUpdatedState(onPicked)
+    val delegate = remember { PickerDelegate { picked(it.first().location) } }
+    return {
+        val types = listOfNotNull(UTType.typeWithIdentifier("public.folder"))
+        val picker = UIDocumentPickerViewController(forOpeningContentTypes = types)
+        picker.delegate = delegate
+        topController()?.presentViewController(picker, animated = true, completion = null)
+    }
+}
+
 private class PickerDelegate(
     private val onPicked: (List<PickedFile>) -> Unit,
 ) : NSObject(),

@@ -11,7 +11,6 @@ import com.rotaros.rui.components.InputGroup
 import com.rotaros.rui.components.InputGroupText
 import com.rotaros.rui.components.NumberInput
 import com.rotaros.rui.components.OtpInput
-import com.rotaros.rui.components.Slider
 import com.rotaros.rui.components.Switch
 import com.rotaros.rui.components.Textarea
 import com.rotaros.rui.gallery.Control
@@ -19,16 +18,22 @@ import com.rotaros.rui.gallery.Page
 import com.rotaros.rui.gallery.Settings
 import com.rotaros.rui.gallery.call
 import com.rotaros.rui.gallery.state
+import com.rotaros.rui.theme.ControlSize
 
 private val variant = Control.Choice("variant", FieldVariant.entries, FieldVariant.Default)
 internal val fieldEnabled = Control.Flag("enabled", true)
 internal val failed = Control.Flag("error")
+internal val compact = Control.Flag("compact")
+
+internal fun Settings.size() = "size = ControlSize.Sm".takeIf { this[compact] }
+
+internal fun Settings.controlSize() = if (this[compact]) ControlSize.Sm else ControlSize.Md
 
 internal fun Settings.error() = "error = \"This is not right\"".takeIf { this[failed] }
 
 internal fun Settings.message() = "This is not right".takeIf { this[failed] }
 
-private fun field(
+internal fun field(
     name: String,
     initial: String,
     vararg arguments: String?,
@@ -110,37 +115,6 @@ private val number =
         NumberInput(value, { value = it }, "Hours", min = 0.0, enabled = it[fieldEnabled], error = it.message())
     }
 
-private val slider =
-    Page(
-        "Slider",
-        "Forms",
-        listOf(fieldEnabled, failed),
-        code = {
-            field(
-                "Slider",
-                "1.0",
-                "label = \"XP multiplier\"",
-                "min = 0.0",
-                "max = 10.0",
-                "step = 0.5",
-                it.argument(fieldEnabled),
-                it.error(),
-            )
-        },
-    ) {
-        var value by remember { mutableStateOf(1.0) }
-        Slider(
-            value,
-            { value = it },
-            "XP multiplier",
-            min = 0.0,
-            max = 10.0,
-            step = 0.5,
-            enabled = it[fieldEnabled],
-            error = it.message(),
-        )
-    }
-
 private val otp =
     Page(
         "OtpInput",
@@ -182,7 +156,7 @@ private val checkbox =
     Page(
         "Checkbox",
         "Forms",
-        listOf(fieldEnabled, failed),
+        listOf(fieldEnabled, failed, compact),
         code = {
             state("checked", "false") + "\n\n" +
                 call(
@@ -190,20 +164,28 @@ private val checkbox =
                     "checked = checked",
                     "onCheckedChange = { checked = it }",
                     "label = \"Send mail\"",
+                    it.size(),
                     it.argument(fieldEnabled),
                     it.error(),
                 )
         },
     ) {
         var checked by remember { mutableStateOf(true) }
-        Checkbox(checked, { value -> checked = value }, "Send mail", enabled = it[fieldEnabled], error = it.message())
+        Checkbox(
+            checked,
+            { value -> checked = value },
+            "Send mail",
+            enabled = it[fieldEnabled],
+            error = it.message(),
+            size = it.controlSize(),
+        )
     }
 
 private val switch =
     Page(
         "Switch",
         "Forms",
-        listOf(fieldEnabled),
+        listOf(fieldEnabled, compact),
         code = {
             state("checked", "false") + "\n\n" +
                 call(
@@ -211,12 +193,19 @@ private val switch =
                     "checked = checked",
                     "onCheckedChange = { checked = it }",
                     "label = \"Notifications\"",
+                    it.size(),
                     it.argument(fieldEnabled),
                 )
         },
     ) {
         var checked by remember { mutableStateOf(true) }
-        Switch(checked, { value -> checked = value }, "Notifications", enabled = it[fieldEnabled])
+        Switch(
+            checked,
+            { value -> checked = value },
+            "Notifications",
+            enabled = it[fieldEnabled],
+            size = it.controlSize(),
+        )
     }
 
 val formPages =

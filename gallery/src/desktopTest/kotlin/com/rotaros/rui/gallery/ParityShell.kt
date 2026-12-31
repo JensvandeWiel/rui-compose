@@ -28,8 +28,8 @@ private fun shell(
 ) = Scene(name, width, height) {
     AppShell(
         state = rememberSidebarState(collapsed),
-        header = { Wordmark(product = "rooster") },
-        collapsedHeader = { Wordmark(short = true) },
+        header = { Wordmark("rotaros", product = "rooster") },
+        collapsedHeader = { Wordmark("rotaros", short = true) },
         sidebar = {
             SidebarGroup("Werkruimte") {
                 SidebarItem("Inzicht", RuiIcons.ChartColumn, current = true)

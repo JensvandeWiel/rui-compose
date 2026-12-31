@@ -139,6 +139,7 @@ internal fun <T> BodyRow(
     onCellChange: ((T, String, String) -> Unit)? = null,
     reorder: Reorder? = null,
     position: Int = 0,
+    tone: Tone? = null,
 ) {
     val source = remember { MutableInteractionSource() }
     val colors = RuiTheme.colors
@@ -162,7 +163,9 @@ internal fun <T> BodyRow(
             ?.value
             ?.invoke(row)
             .orEmpty()
-    TableRow(control.surface(RectangleShape, tint)) {
+    // Under the hover and selection tints, which stay as they are.
+    val toned = tone?.tint ?: Color.Transparent
+    TableRow(control.surface(RectangleShape, toned).surface(RectangleShape, tint)) {
         if (selection != null) {
             Checkbox(
                 selected,
@@ -179,7 +182,7 @@ internal fun <T> BodyRow(
                 },
                 contentAlignment = align,
             ) {
-                CellContent(row, column, name, onCellChange)
+                Toned(tone.takeIf { column === columns.first() }) { CellContent(row, column, name, onCellChange) }
             }
         }
         reorder?.Buttons(position, name)

@@ -45,3 +45,12 @@ public actual fun rememberFilePicker(
         }
     return { if (multiple) many.launch(types) else one.launch(types) }
 }
+
+@Composable
+public actual fun rememberFolderPicker(onPicked: (String) -> Unit): () -> Unit {
+    val folder =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+            if (uri != null) onPicked(uri.toString())
+        }
+    return { folder.launch(null) }
+}

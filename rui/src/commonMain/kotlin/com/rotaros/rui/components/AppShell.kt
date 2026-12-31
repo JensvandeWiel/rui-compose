@@ -51,7 +51,8 @@ internal class ShellSlots(
 )
 
 /**
- * The frame of an app: a sidebar, a top bar and the page in a floating panel, which scrolls. The sidebar takes
+ * The frame of an app: a sidebar, a top bar and the page in a floating panel, which scrolls. Without [scroll] the page
+ * gets the panel's height, for a lazy list or a header that stays. The sidebar takes
  * `SidebarGroup`s with `SidebarItem`s; [header] and [footer] stand above and below them. On a narrow screen the
  * items marked as tabs stand in a bar at the bottom, or without any the sidebar opens as a drawer. In a decorated window the top row is the title bar.
  */
@@ -69,6 +70,7 @@ public fun AppShell(
     topbarStart: (@Composable RowScope.() -> Unit)? = null,
     topbarCenter: (@Composable () -> Unit)? = null,
     topbarEnd: (@Composable RowScope.() -> Unit)? = null,
+    scroll: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val page = if (accent == Color.Unspecified) RuiTheme.colors else RuiTheme.colors.withAccent(accent)
@@ -115,7 +117,7 @@ public fun AppShell(
                 Row(Modifier.weight(1f)) {
                     if (sidebar != null && !narrow) ShellSidebar(slots, wide)
                     val under = if (native) nativeTabBarHeight() else rem(0f)
-                    ShellPage(page, narrow, sidebar != null && !narrow, under, content)
+                    ShellPage(page, narrow, sidebar != null && !narrow, under, scroll, content)
                 }
                 if (sidebar != null && narrow) ShellTabs(slots, state, count)
             }

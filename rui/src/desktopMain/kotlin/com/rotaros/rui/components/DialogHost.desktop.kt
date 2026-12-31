@@ -37,7 +37,6 @@ import com.rotaros.rui.foundation.LocalFocusVisibility
 import com.rotaros.rui.foundation.WindowOrigin
 import com.rotaros.rui.foundation.trackFocusVisibility
 import com.rotaros.rui.theme.RuiTheme
-import com.rotaros.rui.theme.rem
 
 /** The kind of window a dialog opens. [onKey] handles the keys the content did not. */
 public interface DialogWindows {
@@ -101,7 +100,7 @@ private fun DialogInWindow(
     windows: DialogWindows,
     dialog: DialogSpec,
 ) {
-    val state = rememberDialogState(size = DpSize(rem(dialog.maxWidth), Dp.Unspecified))
+    val state = rememberDialogState(size = DpSize(dialog.maxWidth, Dp.Unspecified))
     // A window starts from the system's settings, so what the app changed is passed on.
     val fontScale = LocalDensity.current.fontScale
     val direction = LocalLayoutDirection.current
