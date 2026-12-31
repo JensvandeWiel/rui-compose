@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.Modifier
 import com.rotaros.rui.components.Badge
 import com.rotaros.rui.components.Button
@@ -208,18 +210,34 @@ private val code =
 
 private val scrollbar = Control.Choice("scrollbar", ScrollbarVisibility.entries, ScrollbarVisibility.Auto)
 
+private val lazy = Control.Flag("lazy")
+
 private val scroll =
     Page(
         "ScrollArea",
         "Content",
-        listOf(scrollbar),
+        listOf(scrollbar, lazy),
         code = {
             val visibility = it.argument(scrollbar)?.let { argument -> ", $argument" }.orEmpty()
-            "ScrollArea(Modifier.height(rem(10f)), label = \"Log\"$visibility) {\n    Text(\"A long text\")\n}"
+            if (it[lazy]) {
+                "val state = rememberLazyListState()\n\n" +
+                    "ScrollArea(state, Modifier.height(rem(10f)), label = \"Log\"$visibility) {\n" +
+                    "    LazyColumn(state = state) {\n        items(10_000) { Text(\"Line \${it + 1}\") }\n    }\n}"
+            } else {
+                "ScrollArea(Modifier.height(rem(10f)), label = \"Log\"$visibility) {\n    Text(\"A long text\")\n}"
+            }
         },
     ) {
-        ScrollArea(Modifier.height(rem(10f)).fillMaxWidth(), label = "Log", scrollbar = it[scrollbar]) {
-            Column { repeat(30) { line -> Text("Line ${line + 1}") } }
+        val area = Modifier.height(rem(10f)).fillMaxWidth()
+        if (it[lazy]) {
+            val state = rememberLazyListState()
+            ScrollArea(state, area, label = "Log", scrollbar = it[scrollbar]) {
+                LazyColumn(state = state) { items(10_000) { line -> Text("Line ${line + 1}") } }
+            }
+        } else {
+            ScrollArea(area, label = "Log", scrollbar = it[scrollbar]) {
+                Column { repeat(30) { line -> Text("Line ${line + 1}") } }
+            }
         }
     }
 

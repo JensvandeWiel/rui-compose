@@ -11,6 +11,7 @@ import com.rotaros.rui.components.InputGroup
 import com.rotaros.rui.components.InputGroupText
 import com.rotaros.rui.components.NumberInput
 import com.rotaros.rui.components.OtpInput
+import com.rotaros.rui.components.Slider
 import com.rotaros.rui.components.Switch
 import com.rotaros.rui.components.Textarea
 import com.rotaros.rui.gallery.Control
@@ -109,6 +110,37 @@ private val number =
         NumberInput(value, { value = it }, "Hours", min = 0.0, enabled = it[fieldEnabled], error = it.message())
     }
 
+private val slider =
+    Page(
+        "Slider",
+        "Forms",
+        listOf(fieldEnabled, failed),
+        code = {
+            field(
+                "Slider",
+                "1.0",
+                "label = \"XP multiplier\"",
+                "min = 0.0",
+                "max = 10.0",
+                "step = 0.5",
+                it.argument(fieldEnabled),
+                it.error(),
+            )
+        },
+    ) {
+        var value by remember { mutableStateOf(1.0) }
+        Slider(
+            value,
+            { value = it },
+            "XP multiplier",
+            min = 0.0,
+            max = 10.0,
+            step = 0.5,
+            enabled = it[fieldEnabled],
+            error = it.message(),
+        )
+    }
+
 private val otp =
     Page(
         "OtpInput",
@@ -188,4 +220,4 @@ private val switch =
     }
 
 val formPages =
-    listOf(input, textarea, number, otp, inputGroup, checkbox, switch) + choicePages
+    listOf(input, textarea, number, slider, otp, inputGroup, checkbox, switch) + choicePages

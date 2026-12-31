@@ -59,6 +59,15 @@ internal interface ScrollPosition {
     suspend fun scrollTo(value: Int)
 }
 
+private fun thumbLength(
+    state: ScrollPosition,
+    track: Float,
+    shortest: Float,
+): Float {
+    val shown = state.viewportSize.toFloat() / (state.maxValue + state.viewportSize)
+    return (track * shown).coerceAtLeast(shortest.coerceAtMost(track))
+}
+
 private fun ScrollState.position(): ScrollPosition {
     val state = this
     return object : ScrollPosition {
@@ -95,6 +104,8 @@ internal fun Scrollbar(
     val shown = wanted || moving || dragging
     val alpha by animateFloatAsState(if (shown) 1f else 0f, RuiTheme.motion.spec(), label = "scrollbar")
     val thickness = rem(0.75f)
+    // So that the thumb of a very long list can still be seen and taken.
+    val shortest = rem(2f)
     Box(modifier) {
         val track =
             if (upright) {
@@ -116,7 +127,8 @@ internal fun Scrollbar(
                         change.consume()
                         val length = if (upright) size.height else size.width
                         val distance = (if (upright) drag.y else drag.x)
-                        val ratio = (state.maxValue + state.viewportSize).toFloat() / length
+                        val room = length - thumbLength(state, length.toFloat(), shortest.toPx())
+                        val ratio = state.maxValue / room.coerceAtLeast(1f)
                         scope.launch { state.scrollTo((state.value + distance * ratio).toInt()) }
                     }
                 }
@@ -127,9 +139,8 @@ internal fun Scrollbar(
                 .alpha(alpha)
                 .drawBehind {
                     val length = if (upright) size.height else size.width
-                    val total = (state.maxValue + state.viewportSize).toFloat()
-                    val thumb = length * state.viewportSize / total
-                    val start = length * state.value / total
+                    val thumb = thumbLength(state, length, shortest.toPx())
+                    val start = (length - thumb) * state.value / state.maxValue
                     val across = (if (upright) size.width else size.height) / 2
                     drawRoundRect(
                         color,

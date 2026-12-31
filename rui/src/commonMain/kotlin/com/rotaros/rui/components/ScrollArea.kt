@@ -50,29 +50,15 @@ public fun ScrollArea(
     horizontal: ScrollState = rememberScrollState(),
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val source = remember { MutableInteractionSource() }
     val scope = rememberCoroutineScope()
     val step = with(LocalDensity.current) { step() }
     val upright = orientation != ScrollOrientation.Horizontal
     val sideways = orientation != ScrollOrientation.Vertical
-    val keyboard =
-        if (label == null) {
-            Modifier
-        } else {
-            Modifier
-                .semantics { contentDescription = label }
-                .onKeyEvent {
-                    val (state, distance) = scrollFor(it, step, vertical, horizontal) ?: return@onKeyEvent false
-                    scope.launch { state.scrollTo(state.value + distance) }
-                    true
-                }.focusRing(source, Radius.sm, inset = true)
-                .focusable(interactionSource = source)
-        }
-    val near = remember { NearEdge() }
-    val focused by source.collectIsFocusedAsState()
-    val always = scrollbar == ScrollbarVisibility.Always
-    val kept = always || focused && LocalFocusVisibility.current.keyboard
-    Box(modifier.then(keyboard).nearEdge(near), propagateMinConstraints = true) {
+    ScrollFrame(modifier, label, scrollbar, onKey = {
+        val target = scrollFor(it, step, vertical, horizontal)
+        if (target != null) scope.launch { target.first.scrollTo(target.first.value + target.second) }
+        target != null
+    }) { shown ->
         // Outside the scrolling, so the fade stays at the edges of what is in view.
         var scrolling: Modifier = Modifier
         if (fade && upright) scrolling = scrolling.edgeFade(vertical, Orientation.Vertical)
@@ -81,13 +67,46 @@ public fun ScrollArea(
         if (sideways) scrolling = scrolling.horizontalScroll(horizontal)
         Box(scrolling, propagateMinConstraints = true, content = content)
         if (upright) {
-            val shown = kept || near.right
-            Scrollbar(vertical, Orientation.Vertical, shown, Modifier.matchParentSize())
+            Scrollbar(vertical, Orientation.Vertical, shown.right, Modifier.matchParentSize())
         }
         if (sideways) {
-            val shown = kept || near.bottom
-            Scrollbar(horizontal, Orientation.Horizontal, shown, Modifier.matchParentSize())
+            Scrollbar(horizontal, Orientation.Horizontal, shown.bottom, Modifier.matchParentSize())
         }
+    }
+}
+
+/** Which bars are wanted on screen. */
+internal class Wanted(
+    val right: Boolean,
+    val bottom: Boolean,
+)
+
+/** What every [ScrollArea] shares: keyboard focus with a [label], and when its bars show. */
+@Composable
+internal fun ScrollFrame(
+    modifier: Modifier,
+    label: String?,
+    scrollbar: ScrollbarVisibility,
+    onKey: (KeyEvent) -> Boolean,
+    content: @Composable BoxScope.(Wanted) -> Unit,
+) {
+    val source = remember { MutableInteractionSource() }
+    val keyboard =
+        if (label == null) {
+            Modifier
+        } else {
+            Modifier
+                .semantics { contentDescription = label }
+                .onKeyEvent(onKey)
+                .focusRing(source, Radius.sm, inset = true)
+                .focusable(interactionSource = source)
+        }
+    val near = remember { NearEdge() }
+    val focused by source.collectIsFocusedAsState()
+    val always = scrollbar == ScrollbarVisibility.Always
+    val kept = always || focused && LocalFocusVisibility.current.keyboard
+    Box(modifier.then(keyboard).nearEdge(near), propagateMinConstraints = true) {
+        content(Wanted(kept || near.right, kept || near.bottom))
     }
 }
 
@@ -105,7 +124,7 @@ private fun Modifier.boundHeight(): Modifier =
         layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }
 
-private fun Density.step(): Int = (fontScale * density * STEP).toInt()
+internal fun Density.step(): Int = (fontScale * density * STEP).toInt()
 
 private const val STEP = 48
 

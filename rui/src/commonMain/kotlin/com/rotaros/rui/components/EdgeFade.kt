@@ -19,6 +19,18 @@ private const val FADE = 1.25f
 internal fun Modifier.edgeFade(
     state: ScrollState,
     orientation: Orientation,
+): Modifier =
+    edgeFade(
+        orientation,
+        before = { state.value > 0 },
+        after = { state.value < state.maxValue && state.maxValue != Int.MAX_VALUE },
+    )
+
+@Composable
+internal fun Modifier.edgeFade(
+    orientation: Orientation,
+    before: () -> Boolean,
+    after: () -> Boolean,
 ): Modifier {
     // Only the alpha of a mask counts.
     val solid = RuiTheme.colors.foreground
@@ -44,9 +56,7 @@ internal fun Modifier.edgeFade(
                 drawRect(brush, blendMode = BlendMode.DstIn)
             }
             // Outside its own stretch a gradient keeps its last colour, so the rest stays as it was.
-            if (state.value > 0) mask(0f, fade, listOf(Color.Transparent, solid))
-            if (state.value < state.maxValue && state.maxValue != Int.MAX_VALUE) {
-                mask(end - fade, end, listOf(solid, Color.Transparent))
-            }
+            if (before()) mask(0f, fade, listOf(Color.Transparent, solid))
+            if (after()) mask(end - fade, end, listOf(solid, Color.Transparent))
         }
 }

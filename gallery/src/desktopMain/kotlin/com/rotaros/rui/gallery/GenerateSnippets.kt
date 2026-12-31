@@ -22,6 +22,8 @@ private val imports =
         "androidx.compose.foundation.layout.Row",
         "androidx.compose.foundation.layout.height",
         "androidx.compose.foundation.layout.size",
+        "androidx.compose.foundation.lazy.LazyColumn",
+        "androidx.compose.foundation.lazy.rememberLazyListState",
         "androidx.compose.runtime.Composable",
         "androidx.compose.runtime.getValue",
         "androidx.compose.runtime.mutableStateOf",
