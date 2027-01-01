@@ -34,6 +34,11 @@ RuiTheme {
 
 `RuiTheme(lowGraphics = true)` leaves out the glows and grain.
 
+## For coding agents
+
+[skills/rui-compose](skills/rui-compose/SKILL.md) holds the rules and patterns for using the library. Copy that
+folder into your project's `.claude/skills/`, from the tag of the version you use.
+
 ## Phones
 
 On a narrow screen an `AppShell` shows the items you mark with `tab` in a bar at the bottom, and the rest behind More.

@@ -57,6 +57,7 @@ private val message =
         Message("Saved", tone = it[tone])
     }
 
+@Suppress("DEPRECATION")
 private val empty =
     Page(
         "EmptyState",

@@ -37,6 +37,7 @@ private const val GLOW_LIGHTNESS = 0.65f
 private const val GLOW_SHARE = 0.22f
 
 /** There is nothing here yet: says why, and what to do about it. */
+@Deprecated("Will be removed. Use Text, with a Button under it for the next step.")
 @Composable
 public fun EmptyState(
     title: String,

@@ -53,7 +53,7 @@ public fun <T, K : Any> DataTable(
     onCellChange: ((row: T, column: String, value: String) -> Unit)? = null,
     onReorder: ((from: Int, to: Int) -> Unit)? = null,
     actions: (@Composable (Set<K>) -> Unit)? = null,
-    empty: @Composable () -> Unit = { EmptyState(RuiTheme.labels.noResults) },
+    empty: @Composable () -> Unit = { TableEmpty() },
     mobile: TableMobile = TableMobile.Cards,
     rowTone: ((T) -> Tone?)? = null,
     maxHeight: Dp? = null,

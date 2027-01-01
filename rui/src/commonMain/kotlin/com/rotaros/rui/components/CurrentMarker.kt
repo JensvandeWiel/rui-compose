@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -26,6 +27,7 @@ import com.rotaros.rui.theme.rem
 internal class Marker {
     private var container: LayoutCoordinates? = null
     private var item: LayoutCoordinates? = null
+    private var owner: Any? = null
 
     /** The top and height of the current item in the container, or null without one. */
     var place by mutableStateOf<Offset?>(null)
@@ -47,15 +49,25 @@ internal class Marker {
 
     // Called again whenever the item moves, with the same coordinates.
     fun current(
+        by: Any,
         coordinates: LayoutCoordinates,
         changed: Boolean,
     ) {
+        owner = by
         item = coordinates
         if (changed) {
             from = drawn
             changes++
         }
         measure()
+    }
+
+    /** Takes the bar away, unless another item has become current in the meantime. */
+    fun leave(by: Any) {
+        if (owner !== by) return
+        owner = null
+        item = null
+        place = null
     }
 
     private fun measure() {
@@ -73,8 +85,9 @@ internal fun Modifier.marked(current: Boolean): Modifier {
     val marker = LocalMarker.current
     if (!current || marker == null) return this
     val fresh = remember(marker) { booleanArrayOf(true) }
+    DisposableEffect(marker) { onDispose { marker.leave(fresh) } }
     return onGloballyPositioned {
-        marker.current(it, fresh[0])
+        marker.current(fresh, it, fresh[0])
         fresh[0] = false
     }
 }
@@ -107,7 +120,12 @@ internal fun MarkedItems(
             .onGloballyPositioned { marker.container(it) }
             .drawWithContent {
                 drawContent()
-                val place = marker.place ?: return@drawWithContent
+                val place = marker.place
+                if (place == null) {
+                    // A bar that comes back appears in place, without a slide from where it was.
+                    marker.drawn = null
+                    return@drawWithContent
+                }
                 // Until the slide has started, the bar stays where it was.
                 val done = if (sliding == marker.changes) slide.value else 0f
                 val shown = lerp(marker.from ?: place, place, done)

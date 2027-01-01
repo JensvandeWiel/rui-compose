@@ -40,6 +40,21 @@ internal class RowSpec<T>(
     val cards: Boolean,
 )
 
+@Composable
+private fun TableNotice(content: @Composable () -> Unit) {
+    Stack(
+        Modifier.fillMaxWidth().heightIn(min = rem(6f)).padding(rem(0.75f)),
+        verticalArrangement = Arrangement.spacedBy(rem(0.75f), Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) { content() }
+}
+
+/** What a table without rows says, unless `empty` says otherwise. */
+@Composable
+internal fun TableEmpty() {
+    TableNotice { Text(RuiTheme.labels.noResults, variant = TextVariant.Muted) }
+}
+
 /** The rows, or what stands in their place. With a [maxHeight] only those in view are composed, and they scroll. */
 @Composable
 internal fun <T> TableBody(
@@ -53,11 +68,10 @@ internal fun <T> TableBody(
     val labels = RuiTheme.labels
     when {
         data.error != null ->
-            EmptyState(
-                labels.loadFailed,
-                Modifier.padding(rem(0.75f)),
-                actions = onRetry?.let { retry -> { Button(labels.retry, retry, variant = ButtonVariant.Outline) } },
-            )
+            TableNotice {
+                Message(labels.loadFailed, tone = Tone.Error)
+                if (onRetry != null) Button(labels.retry, onRetry, variant = ButtonVariant.Outline)
+            }
         data.rows.isEmpty() && data.loading -> Loading(Modifier.fillMaxWidth().padding(rem(1.5f)))
         data.rows.isEmpty() -> empty()
         else ->
