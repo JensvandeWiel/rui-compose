@@ -27,12 +27,12 @@ internal fun narrowWindow(): Boolean {
 
 /** Gives every column room, and lets the table be wider than where it stands. */
 @Composable
-internal fun <T> Sideways(
-    columns: List<Column<T>>,
+internal fun Sideways(
+    weights: Double,
     table: @Composable () -> Unit,
 ) {
     BoxWithConstraints {
-        val width = max(maxWidth, rem(COLUMN_WIDTH * columns.sumOf { it.weight.toDouble() }.toFloat()))
+        val width = max(maxWidth, rem(COLUMN_WIDTH * weights.toFloat()))
         Stack(Modifier.horizontalScroll(rememberScrollState())) {
             Stack(Modifier.width(width)) { table() }
         }

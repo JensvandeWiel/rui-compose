@@ -51,7 +51,8 @@ public enum class TabsVariant { Line, Ghost }
 
 /**
  * The tabs, in a row or with `Vertical` in a column. A line, or with `Ghost` a tint and a short bar, slides to the
- * chosen one; the arrow keys move between them. A column puts each [Option.group] under its heading.
+ * chosen one; the arrow keys move between them. A column puts each [Option.group] under its heading, and
+ * with `Sm` fits more tabs in a low window.
  */
 @Composable
 public fun <T> TabList(
@@ -61,6 +62,7 @@ public fun <T> TabList(
     modifier: Modifier = Modifier,
     orientation: Orientation = Orientation.Horizontal,
     variant: TabsVariant = TabsVariant.Line,
+    size: ControlSize = ControlSize.Md,
 ) {
     val selected = tabs.indexOfFirst { it.value == value }
     val vertical = orientation == Orientation.Vertical
@@ -72,12 +74,13 @@ public fun <T> TabList(
             onMove = { onValueChange(tabs[it].value) },
         )
     val places = remember { mutableStateMapOf<Int, TabPlace>() }
-    val indicator = Modifier.tabIndicator(places[selected], vertical, variant)
+    val indicator = Modifier.tabIndicator(selected, places[selected], vertical, variant)
     val item: @Composable (Int, Modifier) -> Unit = { index, fill ->
         TabItem(
             tabs[index],
             index == selected,
             variant,
+            size,
             fill
                 .onGloballyPositioned {
                     places[index] = TabPlace(it.positionInParent(), it.size.toSize())
@@ -117,6 +120,7 @@ private fun <T> TabItem(
     tab: Option<T>,
     on: Boolean,
     variant: TabsVariant,
+    size: ControlSize,
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
@@ -136,7 +140,7 @@ private fun <T> TabItem(
     Row(
         modifier
             .dimmed(tab.enabled)
-            .heightIn(min = Metrics.control(ControlSize.Md))
+            .heightIn(min = Metrics.control(size))
             .focusRing(source, shape, inset = true)
             .hoverable(source, tab.enabled)
             .pointerHoverIcon(PointerIcon.Hand)
@@ -163,6 +167,7 @@ public fun <T> Tabs(
     modifier: Modifier = Modifier,
     orientation: Orientation = Orientation.Horizontal,
     variant: TabsVariant = TabsVariant.Line,
+    size: ControlSize = ControlSize.Md,
     panel: @Composable (T) -> Unit,
 ) {
     val content: @Composable (Modifier) -> Unit = { fill ->
@@ -171,12 +176,12 @@ public fun <T> Tabs(
     val narrow = LocalWindowInfo.current.containerSize.width < with(LocalDensity.current) { rem(NARROW).toPx() }
     if (orientation == Orientation.Vertical && !narrow) {
         Row(modifier, horizontalArrangement = Arrangement.spacedBy(rem(1.5f))) {
-            TabList(tabs, value, onValueChange, orientation = orientation, variant = variant)
+            TabList(tabs, value, onValueChange, orientation = orientation, variant = variant, size = size)
             content(Modifier.weight(1f))
         }
     } else {
         Column(modifier, verticalArrangement = Arrangement.spacedBy(rem(1f))) {
-            TabList(tabs, value, onValueChange, orientation = orientation, variant = variant)
+            TabList(tabs, value, onValueChange, orientation = orientation, variant = variant, size = size)
             content(Modifier)
         }
     }

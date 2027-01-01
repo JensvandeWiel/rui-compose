@@ -49,21 +49,22 @@ Desktop windows are `RuiWindow` (`rui-window`), with a `minimumSize`. Toasts nee
 
 ## Choosing a component
 
-| You need                        | Use                                                                  |
-| ------------------------------- | -------------------------------------------------------------------- |
-| The frame of an app             | `AppShell` with `SidebarGroup`, `SidebarItem`, `SidebarToggle`       |
-| Views within a screen           | `Tabs` or `TabList`; `Option(group = …)` heads a vertical list       |
-| A few options / on or off       | `SegmentedControl` / `Switch`                                        |
-| One of a list / of a long list  | `Select` / `Combobox`, with `Option(value, label)`                   |
-| A form dialog / "are you sure?" | `Dialog` / `AlertDialog`                                             |
-| Actions behind a button         | `Menu` with `MenuItem` (`tone = Tone.Error` for destructive)         |
-| Something just done             | `toaster.show(title, tone = …)`                                      |
-| A message that stays / one line | `Alert` / `Message`; coloured text without an icon, `Text(tone = …)` |
-| Rows of data                    | `DataTable`; short lists, `ItemList` with `ListItem`                 |
-| Scrolling                       | `ScrollArea`, also around a lazy list                                |
-| Nothing there yet               | A `Text` line and a `Button`. `EmptyState` is deprecated             |
-| Logs, a console, config files   | `LogView`, `Terminal`, `CodeEditor`                                  |
-| Choosing a folder or file       | rui's pickers, such as `rememberFolderPicker`                        |
+| You need                             | Use                                                                  |
+| ------------------------------------ | -------------------------------------------------------------------- |
+| The frame of an app                  | `AppShell` with `SidebarGroup`, `SidebarItem`, `SidebarToggle`       |
+| Views within a screen                | `Tabs` or `TabList`; `Option(group = …)` heads a vertical list       |
+| A few options / on or off            | `SegmentedControl` / `Switch`                                        |
+| One of a list / of a long list       | `Select` / `Combobox`, with `Option(value, label)`                   |
+| A form dialog / "are you sure?"      | `Dialog` / `AlertDialog`                                             |
+| Actions behind a button              | `Menu` with `MenuItem` (`tone = Tone.Error` for destructive)         |
+| Something just done                  | `toaster.show(title, tone = …)`                                      |
+| A message that stays / one line      | `Alert` / `Message`; coloured text without an icon, `Text(tone = …)` |
+| Rows of data                         | `DataTable`; short lists, `ItemList` with `ListItem`                 |
+| Rows you fill yourself, as in a form | `Table` with `TableRow` and `TableCell`: no sorting or pages         |
+| Scrolling                            | `ScrollArea`, also around a lazy list                                |
+| Nothing there yet                    | A `Text` line and a `Button`. `EmptyState` is deprecated             |
+| Logs, a console, config files        | `LogView`, `Terminal`, `CodeEditor`                                  |
+| Choosing a folder or file            | rui's pickers, such as `rememberFolderPicker`                        |
 
 ## Patterns
 
@@ -75,6 +76,12 @@ For a number or other parsed field, keep the typed text too, so that a half-type
 
 **Forms.** Put `error` and `hint` on the field. One main button; cancel is `ButtonVariant.Outline`; destructive is
 `ButtonVariant.Danger`, or `danger = true` on `AlertDialog`. `loading = true` while saving.
+
+**Dialogs.** The buttons in `actions` stay in view and the content scrolls. For a list that takes the rest of the
+height use `scroll = false` with `height` or `resizable = true`, and `Modifier.weight(1f)` on the list.
+
+**Secrets and long text.** `Input(secret = true)` for a password; `Text(maxLines = 1)` with a `Tooltip` for a long
+hint. `TabList(size = ControlSize.Sm)` fits more tabs in a low window.
 
 **Tables.** Give `key` and `label`. For rows in memory pass the list; for a server use `rememberTableData`; with a
 view model keep the `TableQuery` there and use `TableLoader`. Use `searchable`, `selectable`, `actions`, `empty`,

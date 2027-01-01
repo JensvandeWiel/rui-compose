@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -25,6 +26,8 @@ import com.rotaros.rui.theme.Metrics
 import com.rotaros.rui.theme.Radius
 import com.rotaros.rui.theme.RuiTheme
 import com.rotaros.rui.theme.rem
+
+private const val MARKER = 1.75f
 
 public data class Step(
     val title: String,
@@ -70,7 +73,7 @@ private fun Connector(
 ) {
     val color = if (done) RuiTheme.colors.accent else RuiTheme.colors.border
     // In the middle of the circle beside it.
-    Box(modifier.padding(top = rem(0.875f)).height(Metrics.border).background(color))
+    Box(modifier.padding(top = rem(MARKER / 2)).height(Metrics.border).background(color))
 }
 
 @Composable
@@ -100,7 +103,7 @@ private fun StepRow(
         val filled = done || index == current
         Box(
             Modifier
-                .size(rem(1.75f))
+                .size(rem(MARKER))
                 .surface(
                     Radius.full,
                     if (done && !step.error) accent else colors.surfaceRaised,
@@ -117,7 +120,10 @@ private fun StepRow(
         }
         Column {
             val weight = if (index == current) FontWeight.SemiBold else FontWeight.Medium
-            Label(step.title, style = RuiTheme.typography.sm, weight = weight)
+            // As high as the circle, so the title is on its middle and a description goes under it.
+            Box(Modifier.heightIn(min = rem(MARKER)), contentAlignment = Alignment.CenterStart) {
+                Label(step.title, style = RuiTheme.typography.sm, weight = weight)
+            }
             step.description?.let { Label(it, style = RuiTheme.typography.xs, color = colors.mutedForeground) }
         }
     }

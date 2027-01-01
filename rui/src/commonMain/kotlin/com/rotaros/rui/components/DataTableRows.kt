@@ -35,14 +35,20 @@ import com.rotaros.rui.theme.RuiTheme
 import com.rotaros.rui.theme.rem
 
 @Composable
-private fun TableRow(
+internal fun RowFrame(
     modifier: Modifier,
+    align: Alignment.Vertical = Alignment.CenterVertically,
     content: @Composable RowScope.() -> Unit,
 ) {
+    // Centred content has room of its own; content at an edge would touch the line.
+    val space = if (align == Alignment.CenterVertically) rem(0f) else rem(0.5f)
     Row(
-        modifier.fillMaxWidth().heightIn(min = Metrics.control(ControlSize.Md)).padding(horizontal = rem(0.75f)),
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = Metrics.control(ControlSize.Md))
+            .padding(horizontal = rem(0.75f), vertical = space),
         horizontalArrangement = Arrangement.spacedBy(rem(0.75f)),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = align,
         content = content,
     )
 }
@@ -79,11 +85,12 @@ internal fun <T> HeaderRow(
     onQueryChange: (TableQuery) -> Unit,
     selection: Selection<*>?,
     reorder: Boolean = false,
+    toned: Boolean = false,
 ) {
     val muted = RuiTheme.colors.mutedForeground
     // Tinted as the rows are once every one of them is selected.
     val tint = if (selection?.all == true) Modifier.surface(RectangleShape, selectedTint()) else Modifier
-    TableRow(tint) {
+    RowFrame(tint) {
         if (selection != null) {
             Checkbox(
                 selection.all,
@@ -95,7 +102,9 @@ internal fun <T> HeaderRow(
         }
         for (column in columns) {
             val align = if (column.numeric) Alignment.CenterEnd else Alignment.CenterStart
-            Box(Modifier.weight(column.weight), contentAlignment = align) {
+            // Lined up with the values under it, which stand beside the room of a tone's icon.
+            val indent = if (toned && column === columns.first()) toneRoom() else rem(0f)
+            Box(Modifier.weight(column.weight).padding(start = indent), contentAlignment = align) {
                 if (column.field.sortBy == null) {
                     Label(column.header, style = RuiTheme.typography.xs, color = muted, weight = FontWeight.Medium)
                 } else {
@@ -140,6 +149,8 @@ internal fun <T> BodyRow(
     reorder: Reorder? = null,
     position: Int = 0,
     tone: Tone? = null,
+    tones: Boolean = false,
+    cellAlignment: Alignment.Vertical = Alignment.CenterVertically,
 ) {
     val source = remember { MutableInteractionSource() }
     val colors = RuiTheme.colors
@@ -165,7 +176,7 @@ internal fun <T> BodyRow(
             .orEmpty()
     // Under the hover and selection tints, which stay as they are.
     val toned = tone?.tint ?: Color.Transparent
-    TableRow(control.surface(RectangleShape, toned).surface(RectangleShape, tint)) {
+    RowFrame(control.surface(RectangleShape, toned).surface(RectangleShape, tint), cellAlignment) {
         if (selection != null) {
             Checkbox(
                 selected,
@@ -182,7 +193,8 @@ internal fun <T> BodyRow(
                 },
                 contentAlignment = align,
             ) {
-                Toned(tone.takeIf { column === columns.first() }) { CellContent(row, column, name, onCellChange) }
+                val first = column === columns.first()
+                Toned(tone.takeIf { first }, reserve = tones && first) { CellContent(row, column, name, onCellChange) }
             }
         }
         reorder?.Buttons(position, name)

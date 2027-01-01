@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.Dp
 import com.rotaros.rui.foundation.Icon
 import com.rotaros.rui.table.TableData
 import com.rotaros.rui.theme.ControlSize
+import com.rotaros.rui.theme.Metrics
 import com.rotaros.rui.theme.RuiTheme
 import com.rotaros.rui.theme.rem
 import kotlinx.coroutines.delay
@@ -38,6 +39,7 @@ internal class RowSpec<T>(
     val reorder: Reorder?,
     val tone: ((T) -> Tone?)?,
     val cards: Boolean,
+    val cellAlignment: Alignment.Vertical,
 )
 
 @Composable
@@ -139,6 +141,8 @@ private fun <T> TableRowOf(
             spec.reorder,
             position,
             tone,
+            spec.tone != null,
+            spec.cellAlignment,
         )
     }
 }
@@ -170,15 +174,20 @@ private fun LoadingOver(
     }
 }
 
+/** What the icon of a tone takes up before a value. */
+@Composable
+internal fun toneRoom(): Dp = Metrics.icon + rem(0.5f)
+
 /** The icon of a row's tone, which says what its tint does, also to a screen reader. */
 @Composable
 internal fun Toned(
     tone: Tone?,
     modifier: Modifier = Modifier,
+    reserve: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     if (tone == null) {
-        Box(modifier) { content() }
+        Box(modifier.padding(start = if (reserve) toneRoom() else rem(0f))) { content() }
     } else {
         val (icon, word) = toneIcon(tone)
         Row(

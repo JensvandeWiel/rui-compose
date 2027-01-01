@@ -28,15 +28,19 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.takeOrElse
 import androidx.compose.ui.window.DialogState
 import androidx.compose.ui.window.DialogWindow
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.window.rememberDialogState
+import com.rotaros.rui.foundation.FocusVisibility
 import com.rotaros.rui.foundation.LocalFocusVisibility
 import com.rotaros.rui.foundation.WindowOrigin
 import com.rotaros.rui.foundation.trackFocusVisibility
 import com.rotaros.rui.theme.RuiTheme
+import com.rotaros.rui.theme.rem
 
 /** The kind of window a dialog opens. [onKey] handles the keys the content did not. */
 public interface DialogWindows {
@@ -49,6 +53,9 @@ public interface DialogWindows {
         content: @Composable () -> Unit,
     )
 }
+
+/** Whether the window of the dialog being opened is to be resizable; a [DialogWindows] of your own reads it. */
+public val LocalDialogResizable: ProvidableCompositionLocal<Boolean> = compositionLocalOf { false }
 
 /** Set it to give dialogs other windows, such as ones with a title bar in the colours of the app. */
 public val LocalDialogWindows: ProvidableCompositionLocal<DialogWindows?> = compositionLocalOf { null }
@@ -63,7 +70,8 @@ private object SystemDialogWindows : DialogWindows {
         onKey: (KeyEvent) -> Boolean,
         content: @Composable () -> Unit,
     ) {
-        DialogWindow(onClose, state, title = title, resizable = false, onKeyEvent = onKey) { content() }
+        val resizable = LocalDialogResizable.current
+        DialogWindow(onClose, state, title = title, resizable = resizable, onKeyEvent = onKey) { content() }
     }
 }
 
@@ -81,6 +89,8 @@ internal actual fun DialogHost(
         if (open) DialogInWindow(windows, dialog)
     }
 }
+
+private const val RESIZABLE_HEIGHT = 36f
 
 /** Dims the window that a dialog's window stands over. The system already keeps clicks from it. */
 @Composable
@@ -100,7 +110,9 @@ private fun DialogInWindow(
     windows: DialogWindows,
     dialog: DialogSpec,
 ) {
-    val state = rememberDialogState(size = DpSize(dialog.maxWidth, Dp.Unspecified))
+    // A window that can be resized has a size of its own from the start, rather than one that follows its content.
+    val tallest = if (dialog.resizable) rem(RESIZABLE_HEIGHT) else Dp.Unspecified
+    val state = rememberDialogState(size = DpSize(dialog.maxWidth, dialog.height.takeOrElse { tallest }))
     // A window starts from the system's settings, so what the app changed is passed on.
     val fontScale = LocalDensity.current.fontScale
     val direction = LocalLayoutDirection.current
@@ -110,10 +122,25 @@ private fun DialogInWindow(
         if (pressed) dialog.onClose()
         pressed
     }
+    val open: @Composable () -> Unit = { DialogContent(windows, state, dialog, escape, fontScale, direction, focus) }
+    CompositionLocalProvider(LocalDialogResizable provides dialog.resizable, content = open)
+}
+
+@Composable
+private fun DialogContent(
+    windows: DialogWindows,
+    state: DialogState,
+    dialog: DialogSpec,
+    escape: (KeyEvent) -> Boolean,
+    fontScale: Float,
+    direction: LayoutDirection,
+    focus: FocusVisibility,
+) {
     windows.Window(dialog.title, state, dialog.onClose, escape) {
         val window = LocalAwtWindow.current
-        // Again when it has fitted its content, a frame after the window got the new size.
-        LaunchedEffect(window, state.size) {
+        // Again when it has fitted its content, a frame after the window got the new size. Not while the user
+        // resizes it, which centring would fight.
+        LaunchedEffect(window, state.size.takeUnless { dialog.resizable }) {
             withFrameNanos { }
             window?.setLocationRelativeTo(window.owner)
         }
@@ -123,9 +150,7 @@ private fun DialogInWindow(
         ) {
             val surface = Modifier.background(RuiTheme.colors.surface).trackFocusVisibility(focus)
             Box(surface) {
-                ScrollArea(Modifier.fillMaxWidth()) {
-                    DialogBody(dialog, dialog.modifier.fillMaxWidth())
-                }
+                DialogBody(dialog, dialog.modifier.fillMaxWidth())
             }
         }
     }

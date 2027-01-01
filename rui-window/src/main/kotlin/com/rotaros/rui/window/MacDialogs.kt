@@ -18,6 +18,7 @@ import androidx.compose.ui.window.DialogState
 import androidx.compose.ui.window.DialogWindow
 import com.rotaros.rui.components.DialogWindows
 import com.rotaros.rui.components.LocalDesktopSystem
+import com.rotaros.rui.components.LocalDialogResizable
 import com.rotaros.rui.foundation.Label
 import com.rotaros.rui.theme.RuiTheme
 
@@ -32,7 +33,7 @@ internal object MacDialogs : DialogWindows {
         content: @Composable () -> Unit,
     ) {
         startTall(state)
-        DialogWindow(onClose, state, title = title, resizable = false, onKeyEvent = onKey) {
+        DialogWindow(onClose, state, title = title, resizable = LocalDialogResizable.current, onKeyEvent = onKey) {
             remember(window) { window.useMacTitleBar() }
             val colors = RuiTheme.colors
             Column(Modifier.fillMaxSize().background(colors.surface)) {

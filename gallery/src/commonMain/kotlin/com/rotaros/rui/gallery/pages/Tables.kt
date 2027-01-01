@@ -12,6 +12,10 @@ import com.rotaros.rui.components.Button
 import com.rotaros.rui.components.ButtonVariant
 import com.rotaros.rui.components.DataTable
 import com.rotaros.rui.components.DataTableFilters
+import com.rotaros.rui.components.Table
+import com.rotaros.rui.components.TableColumn
+import com.rotaros.rui.components.TableRow
+import com.rotaros.rui.components.Text
 import com.rotaros.rui.components.Tone
 import com.rotaros.rui.components.rememberTableLoader
 import com.rotaros.rui.components.rememberTableState
@@ -152,4 +156,31 @@ private val filters =
         }
     }
 
-internal val tablePages = listOf(table, editableTable, filters, server, decompose)
+private val plain =
+    Page(
+        "Table",
+        "Data",
+        code = {
+            "val columns = listOf(TableColumn(\"Resource\", 2f), TableColumn(\"Factor\", numeric = true))\n\n" +
+                "Table(\"Multipliers\", columns) {\n" +
+                "    TableRow(Tone.Error) {\n" +
+                "        TableCell { Text(\"Wood\") }\n" +
+                "        TableCell { Text(\"2.0\") }\n" +
+                "    }\n" +
+                "}"
+        },
+    ) {
+        val columns = listOf(TableColumn("Resource", 2f), TableColumn("Factor", numeric = true))
+        Table("Multipliers", columns) {
+            TableRow {
+                TableCell { Text("Thatch") }
+                TableCell { Text("1.0") }
+            }
+            TableRow(Tone.Error) {
+                TableCell { Text("Wood") }
+                TableCell { Text("2.0") }
+            }
+        }
+    }
+
+internal val tablePages = listOf(table, plain, editableTable, filters, server, decompose)

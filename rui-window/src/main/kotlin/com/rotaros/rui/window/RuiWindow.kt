@@ -38,6 +38,7 @@ import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.rememberWindowState
 import com.rotaros.rui.components.DialogWindows
 import com.rotaros.rui.components.LocalDesktopSystem
+import com.rotaros.rui.components.LocalDialogResizable
 import com.rotaros.rui.components.LocalDialogWindows
 import com.rotaros.rui.components.LocalNotifications
 import com.rotaros.rui.components.LocalWindowChrome
@@ -171,7 +172,7 @@ private object DecoratedDialogs : DialogWindows {
         content: @Composable () -> Unit,
     ) {
         startTall(state)
-        DecoratedDialog(onClose, state, title = title, resizable = false, onKeyEvent = onKey) {
+        DecoratedDialog(onClose, state, title = title, resizable = LocalDialogResizable.current, onKeyEvent = onKey) {
             val colors = RuiTheme.colors
             val barHeight = rem(2.75f)
             val style = titleBarStyle(colors.surface, barHeight)

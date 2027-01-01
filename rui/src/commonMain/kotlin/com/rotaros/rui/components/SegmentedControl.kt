@@ -1,6 +1,5 @@
 package com.rotaros.rui.components
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -78,8 +77,8 @@ public fun <T> SegmentedControl(
         )
     val bounds = remember { mutableStateMapOf<Int, Pair<Float, Float>>() }
     val target = bounds[selected]
-    val left by animateFloatAsState(target?.first ?: 0f, RuiTheme.motion.spec(), label = "left")
-    val width by animateFloatAsState(target?.second ?: 0f, RuiTheme.motion.spec(), label = "width")
+    val left = slid(selected, target?.first)
+    val width = slid(selected, target?.second)
     val colors = RuiTheme.colors
     val marker = colors.surfaceRaised
     val edge = colors.borderStrong

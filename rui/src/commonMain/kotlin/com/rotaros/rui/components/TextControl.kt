@@ -16,6 +16,7 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.password
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
@@ -42,6 +43,7 @@ internal fun RowScope.TextControl(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     transformation: VisualTransformation = VisualTransformation.None,
+    secret: Boolean = false,
 ) {
     val colors = RuiTheme.colors
     BasicTextField(
@@ -54,6 +56,7 @@ internal fun RowScope.TextControl(
                 .semantics {
                     contentDescription = label
                     if (error != null) error(error)
+                    if (secret) password()
                 },
         enabled = enabled,
         readOnly = readOnly,

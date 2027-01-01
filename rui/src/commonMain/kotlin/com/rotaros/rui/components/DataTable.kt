@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.Column as Stack
  * [DataTableFilters] beside it. On a narrow screen each row is a card, with sorting and filters above; [mobile]
  * can keep the table and scroll it sideways. [rowTone] marks rows, with a tint and the tone's icon. With a
  * [maxHeight] the rows scroll under the header and only those in view are composed.
+ * With [cellAlignment] `Top`, a message under one field does not move the other cells.
  */
 @Composable
 public fun <T, K : Any> DataTable(
@@ -57,6 +58,7 @@ public fun <T, K : Any> DataTable(
     mobile: TableMobile = TableMobile.Cards,
     rowTone: ((T) -> Tone?)? = null,
     maxHeight: Dp? = null,
+    cellAlignment: Alignment.Vertical = Alignment.CenterVertically,
 ) {
     ClampPage(data, query, onQueryChange)
     val selection = onSelectedChange?.let { Selection(data.rows.map(key), selected, it) }
@@ -85,13 +87,14 @@ public fun <T, K : Any> DataTable(
                 if (cards) {
                     selection?.let { CardsHeader(it) }
                 } else {
-                    HeaderRow(columns, query, onQueryChange, selection, reorder != null)
+                    HeaderRow(columns, query, onQueryChange, selection, reorder != null, rowTone != null)
                     if (filterRow) FilterRow(columns, query, onQueryChange, selection != null, reorder != null)
                 }
-                val spec = RowSpec(columns, key, selection, onRowClick, onCellChange, reorder, rowTone, cards)
+                val spec =
+                    RowSpec(columns, key, selection, onRowClick, onCellChange, reorder, rowTone, cards, cellAlignment)
                 TableBody(data, spec, label, maxHeight, onRetry, empty)
             }
-            if (narrow && !cards) Sideways(columns, table) else table()
+            if (narrow && !cards) Sideways(columns.sumOf { it.weight.toDouble() }, table) else table()
         }
         TablePages(data, query, onQueryChange, pageSizeOptions, Modifier.align(Alignment.End))
     }

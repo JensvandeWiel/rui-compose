@@ -46,7 +46,8 @@ import com.rotaros.rui.theme.rem
 /**
  * A number picked by dragging, shown beside its label. The arrows move one [step], Page Up and Down ten, and Home and
  * End go to the ends. [onValueChangeFinished] is called when the thumb or the key is let go, such as to save. [end]
- * stands level with the track, such as a field to type the number in. `Sm` makes it lower.
+ * stands level with the track, such as a field to type the number in. `Sm` makes it lower. Without [showValue] the value is not written out,
+ * such as beside a field that shows it.
  */
 @Composable
 public fun Slider(
@@ -65,13 +66,18 @@ public fun Slider(
     end: (@Composable () -> Unit)? = null,
     format: (Double) -> String = ::plainNumber,
     onValueChangeFinished: () -> Unit = {},
+    showValue: Boolean = true,
 ) {
     val set = { next: Double -> if (next != value) onValueChange(next) }
     FieldFrame(label, modifier, true, hint, error) {
         Column {
-            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(rem(0.75f)), Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { if (!hideLabel) FieldLabel(label) }
-                Label(format(value), style = RuiTheme.typography.sm, color = RuiTheme.colors.mutedForeground)
+            if (!hideLabel || showValue) {
+                Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(rem(0.75f)), Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { if (!hideLabel) FieldLabel(label) }
+                    if (showValue) {
+                        Label(format(value), style = RuiTheme.typography.sm, color = RuiTheme.colors.mutedForeground)
+                    }
+                }
             }
             val range = SliderRange(min, max, step)
             val height = Metrics.control(size)

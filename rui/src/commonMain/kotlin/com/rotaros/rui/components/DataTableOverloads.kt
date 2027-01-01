@@ -1,6 +1,7 @@
 package com.rotaros.rui.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import com.rotaros.rui.table.TableData
@@ -28,6 +29,7 @@ public fun <T, K : Any> DataTable(
     mobile: TableMobile = TableMobile.Cards,
     rowTone: ((T) -> Tone?)? = null,
     maxHeight: Dp? = null,
+    cellAlignment: Alignment.Vertical = Alignment.CenterVertically,
 ) {
     val onSelectedChange: ((Set<K>) -> Unit)? = if (selectable) ({ state.selected = it }) else null
     DataTable(
@@ -52,6 +54,7 @@ public fun <T, K : Any> DataTable(
         mobile = mobile,
         rowTone = rowTone,
         maxHeight = maxHeight,
+        cellAlignment = cellAlignment,
     )
 }
 
@@ -77,6 +80,7 @@ public fun <T, K : Any> DataTable(
     mobile: TableMobile = TableMobile.Cards,
     rowTone: ((T) -> Tone?)? = null,
     maxHeight: Dp? = null,
+    cellAlignment: Alignment.Vertical = Alignment.CenterVertically,
 ) {
     DataTable(
         data = rememberTableData(state, rows, columns),
@@ -97,5 +101,6 @@ public fun <T, K : Any> DataTable(
         mobile = mobile,
         rowTone = rowTone,
         maxHeight = maxHeight,
+        cellAlignment = cellAlignment,
     )
 }

@@ -29,7 +29,7 @@ public enum class TextScale { Sm, Md, Lg }
 
 /**
  * A paragraph, or another kind of running text. [Tone.Neutral] keeps the colour of the variant; say another tone
- * in the words too, not in colour alone.
+ * in the words too, not in colour alone. Text past [maxLines] ends in an ellipsis.
  */
 @Composable
 public fun Text(
@@ -38,6 +38,7 @@ public fun Text(
     variant: TextVariant = TextVariant.Body,
     scale: TextScale = TextScale.Md,
     tone: Tone = Tone.Neutral,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
     val type = RuiTheme.typography
     val toned = toneText(tone)
@@ -52,13 +53,13 @@ public fun Text(
                 } else {
                     type.base
                 }
-            Label(text, modifier, style, toned)
+            Label(text, modifier, style, toned, maxLines = maxLines)
         }
-        TextVariant.Lead -> Label(text, modifier, type.lg, muted)
-        TextVariant.Large -> Label(text, modifier, type.md, toned, FontWeight.SemiBold)
-        TextVariant.Small -> Label(text, modifier, type.sm, toned, FontWeight.Medium)
-        TextVariant.Muted -> Label(text, modifier, type.sm, muted)
-        TextVariant.Quote -> Quote(text, modifier, toned)
+        TextVariant.Lead -> Label(text, modifier, type.lg, muted, maxLines = maxLines)
+        TextVariant.Large -> Label(text, modifier, type.md, toned, FontWeight.SemiBold, maxLines = maxLines)
+        TextVariant.Small -> Label(text, modifier, type.sm, toned, FontWeight.Medium, maxLines = maxLines)
+        TextVariant.Muted -> Label(text, modifier, type.sm, muted, maxLines = maxLines)
+        TextVariant.Quote -> Quote(text, modifier, toned, maxLines)
         TextVariant.Code ->
             Label(
                 text,
@@ -67,6 +68,7 @@ public fun Text(
                     .padding(horizontal = rem(0.3f), vertical = rem(0.125f)),
                 type.sm.copy(fontFamily = type.mono),
                 toned,
+                maxLines = maxLines,
             )
     }
 }
@@ -87,6 +89,7 @@ private fun Quote(
     text: String,
     modifier: Modifier,
     color: Color,
+    maxLines: Int,
 ) {
     val line = RuiTheme.colors.borderStrong
     val width = Metrics.borderThick
@@ -98,6 +101,7 @@ private fun Quote(
             }.padding(start = rem(1.5f)),
         RuiTheme.typography.base.copy(fontStyle = FontStyle.Italic),
         color,
+        maxLines = maxLines,
     )
 }
 

@@ -1,9 +1,7 @@
 package com.rotaros.rui.components
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -22,21 +20,13 @@ internal class TabPlace(
 
 @Composable
 internal fun Modifier.tabIndicator(
+    chosen: Int,
     target: TabPlace?,
     vertical: Boolean,
     variant: TabsVariant,
 ): Modifier {
-    val spec = RuiTheme.motion.spec<Float>()
-    val start by animateFloatAsState(
-        (if (vertical) target?.offset?.y else target?.offset?.x) ?: 0f,
-        spec,
-        label = "start",
-    )
-    val length by animateFloatAsState(
-        (if (vertical) target?.size?.height else target?.size?.width) ?: 0f,
-        spec,
-        label = "length",
-    )
+    val start = slid(chosen, if (vertical) target?.offset?.y else target?.offset?.x)
+    val length = slid(chosen, if (vertical) target?.size?.height else target?.size?.width)
     val colors = RuiTheme.colors
     val thick = Metrics.borderThick
     val thin = Metrics.border
