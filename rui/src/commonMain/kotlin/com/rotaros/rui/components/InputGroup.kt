@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.rotaros.rui.foundation.Label
+import com.rotaros.rui.foundation.edgePasses
 import com.rotaros.rui.foundation.surface
 import com.rotaros.rui.theme.Metrics
 import com.rotaros.rui.theme.Radius
@@ -60,7 +61,8 @@ public fun InputGroup(
             Row(
                 Modifier.height(IntrinsicSize.Min).clip(shape).drawWithContent {
                     drawContent()
-                    drawOutline(shape.createOutline(size, layoutDirection, this), edge, style = Stroke(line.toPx()))
+                    val around = shape.createOutline(size, layoutDirection, this)
+                    repeat(edgePasses(edge)) { drawOutline(around, edge, style = Stroke(line.toPx())) }
                 },
                 horizontalArrangement = Arrangement.spacedBy(-line),
                 content = content,

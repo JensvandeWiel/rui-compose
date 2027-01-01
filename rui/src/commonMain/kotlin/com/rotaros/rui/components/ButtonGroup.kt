@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.rotaros.rui.foundation.edgePasses
 import com.rotaros.rui.theme.ControlSize
 import com.rotaros.rui.theme.Metrics
 import com.rotaros.rui.theme.RuiTheme
@@ -58,11 +59,8 @@ public fun ButtonGroup(
                 drawContent()
                 // Over the buttons, so the round corners have their border too.
                 if (outline) {
-                    drawOutline(
-                        shape.createOutline(this.size, layoutDirection, this),
-                        edge,
-                        style = Stroke(line.toPx()),
-                    )
+                    val around = shape.createOutline(this.size, layoutDirection, this)
+                    repeat(edgePasses(edge)) { drawOutline(around, edge, style = Stroke(line.toPx())) }
                 }
             }.clip(shape)
     CompositionLocalProvider(LocalButtonGroup provides ButtonGroupStyle(variant, size, RectangleShape)) {

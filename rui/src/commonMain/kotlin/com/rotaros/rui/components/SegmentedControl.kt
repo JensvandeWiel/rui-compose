@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.rotaros.rui.foundation.Icon
 import com.rotaros.rui.foundation.Label
 import com.rotaros.rui.foundation.dimmed
+import com.rotaros.rui.foundation.edgePasses
 import com.rotaros.rui.foundation.focusRing
 import com.rotaros.rui.foundation.hovered
 import com.rotaros.rui.foundation.rememberRoving
@@ -96,14 +97,10 @@ public fun <T> SegmentedControl(
                     val corner = CornerRadius(this.size.height / 2)
                     val area = Size(width, this.size.height)
                     drawRoundRect(marker, Offset(left, 0f), area, corner)
-                    drawRoundRect(
-                        edge,
-                        Offset(left, 0f),
-                        area,
-                        corner,
+                    val stroke =
                         androidx.compose.ui.graphics.drawscope
-                            .Stroke(line.toPx()),
-                    )
+                            .Stroke(line.toPx())
+                    repeat(edgePasses(edge)) { drawRoundRect(edge, Offset(left, 0f), area, corner, stroke) }
                 },
             horizontalArrangement = Arrangement.spacedBy(rem(0.1875f)),
         ) {

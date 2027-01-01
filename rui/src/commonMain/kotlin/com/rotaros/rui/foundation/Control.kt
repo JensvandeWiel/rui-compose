@@ -2,7 +2,6 @@ package com.rotaros.rui.foundation
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -28,7 +27,7 @@ public fun Modifier.surface(
 ): Modifier {
     var result = this
     if (color != Color.Unspecified) result = result.background(color, shape)
-    if (border != Color.Unspecified) result = result.border(Metrics.border, border, shape)
+    if (border != Color.Unspecified) result = result.edge(Metrics.border, border, shape)
     return result
 }
 

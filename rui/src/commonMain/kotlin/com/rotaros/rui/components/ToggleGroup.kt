@@ -1,7 +1,6 @@
 package com.rotaros.rui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import com.rotaros.rui.foundation.Label
 import com.rotaros.rui.foundation.dimmed
+import com.rotaros.rui.foundation.edge
 import com.rotaros.rui.foundation.fade
 import com.rotaros.rui.foundation.focusRing
 import com.rotaros.rui.foundation.hovered
@@ -87,7 +87,7 @@ public fun Toggle(
             .pointerHoverIcon(if (enabled) PointerIcon.Hand else PointerIcon.Default)
             .toggleable(checked, source, null, enabled, Role.Checkbox, onCheckedChange)
             .background(fade(if (hovered) colors.hoverTint else colors.hoverTint.copy(alpha = 0f)), shape)
-            .border(
+            .edge(
                 if (checked) Metrics.borderThick else Metrics.border,
                 fade(if (checked) colors.accent else colors.borderStrong),
                 shape,
