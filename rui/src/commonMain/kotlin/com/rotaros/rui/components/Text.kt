@@ -9,6 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import com.rotaros.rui.foundation.Label
@@ -24,16 +27,21 @@ public enum class TextVariant { Body, Lead, Large, Small, Muted, Quote, Code }
 /** A step of the running text, for [TextVariant.Body]. */
 public enum class TextScale { Sm, Md, Lg }
 
-/** A paragraph, or another kind of running text. */
+/**
+ * A paragraph, or another kind of running text. [Tone.Neutral] keeps the colour of the variant; say another tone
+ * in the words too, not in colour alone.
+ */
 @Composable
 public fun Text(
     text: String,
     modifier: Modifier = Modifier,
     variant: TextVariant = TextVariant.Body,
     scale: TextScale = TextScale.Md,
+    tone: Tone = Tone.Neutral,
 ) {
     val type = RuiTheme.typography
-    val muted = RuiTheme.colors.mutedForeground
+    val toned = toneText(tone)
+    val muted = toned.takeOrElse { RuiTheme.colors.mutedForeground }
     when (variant) {
         TextVariant.Body -> {
             val style =
@@ -44,13 +52,13 @@ public fun Text(
                 } else {
                     type.base
                 }
-            Label(text, modifier, style)
+            Label(text, modifier, style, toned)
         }
         TextVariant.Lead -> Label(text, modifier, type.lg, muted)
-        TextVariant.Large -> Label(text, modifier, type.md, weight = FontWeight.SemiBold)
-        TextVariant.Small -> Label(text, modifier, type.sm, weight = FontWeight.Medium)
+        TextVariant.Large -> Label(text, modifier, type.md, toned, FontWeight.SemiBold)
+        TextVariant.Small -> Label(text, modifier, type.sm, toned, FontWeight.Medium)
         TextVariant.Muted -> Label(text, modifier, type.sm, muted)
-        TextVariant.Quote -> Quote(text, modifier)
+        TextVariant.Quote -> Quote(text, modifier, toned)
         TextVariant.Code ->
             Label(
                 text,
@@ -58,14 +66,27 @@ public fun Text(
                     .surface(Radius.sm, LocalContentColor.current.copy(alpha = 0.08f))
                     .padding(horizontal = rem(0.3f), vertical = rem(0.125f)),
                 type.sm.copy(fontFamily = type.mono),
+                toned,
             )
     }
 }
+
+/** Unspecified for [Tone.Neutral]. The warning colour is too light for text on its own. */
+@Composable
+private fun toneText(tone: Tone): Color =
+    when (tone) {
+        Tone.Neutral -> Color.Unspecified
+        Tone.Warning -> lerp(tone.color, RuiTheme.colors.foreground, WARNING_MIX)
+        else -> tone.color
+    }
+
+private const val WARNING_MIX = 0.25f
 
 @Composable
 private fun Quote(
     text: String,
     modifier: Modifier,
+    color: Color,
 ) {
     val line = RuiTheme.colors.borderStrong
     val width = Metrics.borderThick
@@ -76,6 +97,7 @@ private fun Quote(
                 drawLine(line, Offset.Zero, Offset(0f, size.height), width.toPx() * 2)
             }.padding(start = rem(1.5f)),
         RuiTheme.typography.base.copy(fontStyle = FontStyle.Italic),
+        color,
     )
 }
 

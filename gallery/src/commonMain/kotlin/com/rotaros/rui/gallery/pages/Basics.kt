@@ -108,16 +108,19 @@ private val link =
     ) { Link("Documentation", "https://example.com", variant = it[linkVariant]) }
 
 private val textVariant = Control.Choice("variant", TextVariant.entries, TextVariant.Body)
+private val textTone = Control.Choice("tone", Tone.entries, Tone.Neutral)
 
 private val text =
     Page(
         "Text",
         "Content",
-        listOf(textVariant),
-        code = { call("Text", "\"A sentence about something.\"", it.argument(textVariant)) },
+        listOf(textVariant, textTone),
+        code = {
+            call("Text", "\"A sentence about something.\"", it.argument(textVariant), it.argument(textTone))
+        },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(rem(1f))) {
-            Text("A sentence about something.", variant = it[textVariant])
+            Text("A sentence about something.", variant = it[textVariant], tone = it[textTone])
             TextList(listOf("First", "Second"), ordered = true)
         }
     }

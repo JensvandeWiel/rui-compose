@@ -51,7 +51,7 @@ public enum class TabsVariant { Line, Ghost }
 
 /**
  * The tabs, in a row or with `Vertical` in a column. A line, or with `Ghost` a tint and a short bar, slides to the
- * chosen one; the arrow keys move between them.
+ * chosen one; the arrow keys move between them. A column puts each [Option.group] under its heading.
  */
 @Composable
 public fun <T> TabList(
@@ -93,7 +93,14 @@ public fun <T> TabList(
                 .then(indicator),
             verticalArrangement = Arrangement.spacedBy(rem(0.25f)),
         ) {
-            for (index in tabs.indices) item(index, Modifier.fillMaxWidth())
+            tabs.forEachIndexed { index, tab ->
+                val heading = tab.group
+                if (heading != null && tabs.getOrNull(index - 1)?.group != heading) {
+                    val space = if (index == 0) rem(0f) else rem(0.75f)
+                    GroupLabel(heading, Modifier.padding(top = space), inset = rem(TAB_INSET))
+                }
+                item(index, Modifier.fillMaxWidth())
+            }
         }
     } else {
         Row(
@@ -135,7 +142,7 @@ private fun <T> TabItem(
             .pointerHoverIcon(PointerIcon.Hand)
             .selectable(on, source, null, tab.enabled, Role.Tab, onClick)
             .surface(shape, tint)
-            .padding(horizontal = rem(0.875f)),
+            .padding(horizontal = rem(TAB_INSET)),
         horizontalArrangement = Arrangement.spacedBy(rem(0.5f)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -176,3 +183,4 @@ public fun <T> Tabs(
 }
 
 private const val NARROW = 48f
+private const val TAB_INSET = 0.875f

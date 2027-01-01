@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import com.rotaros.rui.foundation.Icon
 import com.rotaros.rui.foundation.LocalContentColor
 import com.rotaros.rui.foundation.PopupSide
@@ -82,11 +83,15 @@ public fun SidebarGroup(
 }
 
 @Composable
-private fun GroupLabel(text: String) {
+internal fun GroupLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+    inset: Dp = rem(0.75f),
+) {
     val type = RuiTheme.typography
     com.rotaros.rui.foundation.Label(
         text.uppercase(),
-        Modifier.padding(start = rem(0.75f), end = rem(0.75f), bottom = rem(0.25f)).semantics { heading() },
+        modifier.padding(start = inset, end = inset, bottom = rem(0.25f)).semantics { heading() },
         type.xs.copy(fontFamily = type.mono, lineHeight = type.sm.lineHeight, letterSpacing = RuiTypography.caps),
         RuiTheme.colors.mutedForeground,
         maxLines = 1,
